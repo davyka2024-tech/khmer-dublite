@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khmer Dub Lite" />
+  <title>Khmer Dub Studio Lite</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: #0d0b1a; color: #f4f3ff;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .card {
+      background: #17142b; border: 1px solid #2b2550;
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; color: #c4b5fd; }
+    .sub { color: #a5a1c2; font-size: 13px; margin-bottom: 12px; }
+
+    .install-box {
+      background: #1d1838; border: 1px solid #4c3f91;
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+    }
+    .install-status {
+      font-size: 12px; color: #a5f3fc; margin-top: 8px; line-height: 1.45;
+    }
+
+    .video-stage {
+      position: relative; width: 100%; max-width: 420px;
+      aspect-ratio: 16 / 9; margin: 10px auto 0;
+      border-radius: 10px; overflow: hidden; background: #000;
+      transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
+    }
+    .video-stage.portrait-9-16 {
+      max-width: 270px;
+      aspect-ratio: 9 / 16;
+    }
+    video {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      transition: transform 0.2s ease, object-fit 0.2s ease;
+    }
+    video.fill-cover { object-fit: cover; }
+
+    .logo-overlay {
+      position: absolute; top: 12px; right: 12px;
+      width: 56px; height: auto; pointer-events: none;
+      border-radius: 6px; display: none; z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    }
+
+    .marquee-bar {
+      position: absolute; bottom: 38px; left: 0; width: 100%;
+      background: rgba(0, 0, 0, 0.55); color: #fde047;
+      font-size: 14px; font-weight: 600; padding: 5px 0;
+      overflow: hidden; white-space: nowrap; display: none; z-index: 2;
+      pointer-events: none;
+    }
+    .marquee-text {
+      display: inline-block; padding-left: 100%;
+      animation: scrollLeft 12s linear infinite;
+    }
+    @keyframes scrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    label { display: block; font-size: 13px; color: #d8d4f8; margin: 10px 0 6px; }
+    .hint { font-size: 12px; color: #a5a1c2; margin-top: 4px; line-height: 1.45; }
+    textarea, select, input[type="range"], input[type="text"] {
+      width: 100%; border-radius: 10px; border: 1px solid #352f61;
+      background: #0f0d1f; color: #fff; padding: 10px; font-size: 14px;
+    }
+    input[type="color"] {
+      width: 100%; height: 40px; border-radius: 10px;
+      border: 1px solid #352f61; background: #0f0d1f; padding: 2px; cursor: pointer;
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-top: 8px;
+    }
+    .voice-box {
+      background: #120f24; border: 1px solid #2b2550;
+      border-radius: 10px; padding: 10px;
+    }
+    .voice-title { font-size: 13px; font-weight: 700; color: #e9d5ff; margin-bottom: 6px; }
+    button {
+      flex: 1; min-width: 135px; padding: 11px 14px; border: 0;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 12px; min-width: 90px; margin-top: 6px; }
+.btn-primary { background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff; }
+    .btn-auto { background: linear-gradient(90deg, #059669, #0284c7); color: #fff; }
+    .btn-install { background: linear-gradient(90deg, #2563eb, #7c3aed); color: #fff; }
+    .btn-vocal { background: linear-gradient(90deg, #d97706, #dc2626); color: #fff; }
+    .btn-sec { background: #262147; color: #e9e6ff; }
+    .btn-active { background: #059669; color: #fff; }
+    .log {
+      background: #090812; border: 1px solid #231e42; border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 12px; color: #86efac;
+      max-height: 150px; overflow-y: auto; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Khmer Dub Studio Lite</h2>
+      <div class="sub">គ្មាន API Key • ងាយស្រួលដំឡើងលើ Android, iOS & Windows 11</div>
+
+      <div class="install-box">
+        <div style="font-size:13px; font-weight:700; color:#ddd6fe;">ដំឡើងកម្មវិធីលើអេក្រង់ផ្ទាល់ (Shortcut / PWA)</div>
+        <div class="row">
+          <button class="btn-install" id="oneClickInstallBtn">Install កម្មវិធីលើអេក្រង់</button>
+        </div>
+        <div class="install-status" id="installStatus">ស្ថានភាព៖ កំពុងពិនិត្យបរិយាកាសដំឡើងសម្រាប់ Android / iOS / Windows 11...</div>
+      </div>
+
+      <div class="row">
+        <button class="btn-auto" id="autoAllBtn">កំណត់អូតូទាំងអស់ (Auto All)</button>
+      </div>
+
+      <label>១. ជ្រើសរើសវីដេអូ (មើលមុន មិនផ្ញើចេញក្រៅឧបករណ៍)</label>
+      <input type="file" id="videoInput" accept="video/*" />
+
+      <div id="videoStage" class="video-stage">
+        <video id="videoPlayer" controls crossorigin="anonymous"></video>
+        <img id="logoOverlay" class="logo-overlay" alt="Logo" />
+        <div id="marqueeBar" class="marquee-bar">
+          <span id="marqueeText" class="marquee-text">សូមស្វាគមន៍មកកាន់ឆានែលរបស់យើង! កុំភ្លេចចុច Like និង Share ផងណា!</span>
+        </div>
+      </div>
+
+      <label>បំបែកសំឡេងវីដេអូដើម ទុកតែភ្លេង (Vocal Remover / BGM Only)</label>
+      <div class="row">
+        <button class="btn-vocal" id="vocalRemoveBtn">បំបែកសំឡេងដើម ទុកតែភ្លេង (បិទ)</button>
+        <button class="btn-sec" id="exportBgmBtn">ទាញយកភ្លេងសុទ្ធ (.WAV)</button>
+      </div>
+      <div id="vocalControls" style="display:none; margin-top:6px;">
+        <label>កម្រិតកាត់សំឡេងនិយាយដើម (Vocal Cut Strength): <span id="vocalCutVal">100%</span></label>
+        <input type="range" id="vocalCutRange" min="0" max="100" value="100" />
+        <div class="hint">កាត់សំឡេងតួអង្គដើមចេញភ្លាមៗ ដោយរក្សាភ្លេងផ្ទៃខាងក្រោយ (BGM) ដើម្បីឱ្យសំឡេងខ្មែរសម្រាយច្បាស់សុទ្ធ។</div>
+      </div>
+
+      <label>ទម្រង់វីដេអូសម្រាប់ Facebook / TikTok / YouTube</label>
+      <div class="row">
+        <button class="btn-sec btn-active" id="portraitBtn">រូបបញ្ឈរ 9:16 (TikTok/Reels)</button>
+        <button class="btn-sec" id="landscapeBtn">រូបផ្តេក 16:9 (YouTube/FB)</button>
+        <button class="btn-sec" id="fitModeBtn">ពេញស៊ុម (Fill / Fit)</button>
+      </div>
+
+      <label>បត់ឆ្វេង-ស្តាំ និងបង្វិលវីដេអូ</label>
+      <div class="row">
+        <button class="btn-sec" id="flipHBtn">បត់ឆ្វេង-ស្តាំ (Flip)</button>
+        <button class="btn-sec" id="rotateBtn">បង្វិល 90° (Rotate)</button>
+        <button class="btn-sec" id="resetViewBtn">ត្រឡប់ដើម (Reset)</button>
+      </div>
+
+      <label>កម្រិតសំឡេងភ្លេង/វីដេអូដើម: <span id="volVal">25%</span></label>
+      <input type="range" id="origVol" min="0" max="100" value="25" />
+
+      <div class="row">
+        <button class="btn-sec" id="muteOrigBtn">បិទសំឡេងដើម (Mute)</button>
+        <button class="btn-sec" id="resetVolBtn">កំណត់សំឡេងភ្លេង 25%</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>២. កំណត់ឡូហ្គោ (Logo) និងអក្សររត់លើវីដេអូ</label>
+      <div class="row">
+        <button class="btn-sec" id="toggleLogoBtn">បើក/បិទ ឡូហ្គោ (Logo)</button>
+        <button class="btn-sec" id="toggleMarqueeBtn">បើក/បិទ អក្សររត់</button>
+      </div>
+.btn-primary { background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff; }
+    .btn-auto { background: linear-gradient(90deg, #059669, #0284c7); color: #fff; }
+    .btn-install { background: linear-gradient(90deg, #2563eb, #7c3aed); color: #fff; }
+    .btn-vocal { background: linear-gradient(90deg, #d97706, #dc2626); color: #fff; }
+    .btn-sec { background: #262147; color: #e9e6ff; }
+    .btn-active { background: #059669; color: #fff; }
+    .log {
+      background: #090812; border: 1px solid #231e42; border-radius: 10px;
+      padding: 10px; font-family: monospace; font-size: 12px; color: #86efac;
+      max-height: 150px; overflow-y: auto; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Khmer Dub Studio Lite</h2>
+      <div class="sub">គ្មាន API Key • ងាយស្រួលដំឡើងលើ Android, iOS & Windows 11</div>
+
+      <div class="install-box">
+        <div style="font-size:13px; font-weight:700; color:#ddd6fe;">ដំឡើងកម្មវិធីលើអេក្រង់ផ្ទាល់ (Shortcut / PWA)</div>
+        <div class="row">
+          <button class="btn-install" id="oneClickInstallBtn">Install កម្មវិធីលើអេក្រង់</button>
+        </div>
+        <div class="install-status" id="installStatus">ស្ថានភាព៖ កំពុងពិនិត្យបរិយាកាសដំឡើងសម្រាប់ Android / iOS / Windows 11...</div>
+      </div>
+
+      <div class="row">
+        <button class="btn-auto" id="autoAllBtn">កំណត់អូតូទាំងអស់ (Auto All)</button>
+      </div>
+
+      <label>១. ជ្រើសរើសវីដេអូ (មើលមុន មិនផ្ញើចេញក្រៅឧបករណ៍)</label>
+      <input type="file" id="videoInput" accept="video/*" />
+
+      <div id="videoStage" class="video-stage">
+        <video id="videoPlayer" controls crossorigin="anonymous"></video>
+        <img id="logoOverlay" class="logo-overlay" alt="Logo" />
+        <div id="marqueeBar" class="marquee-bar">
+          <span id="marqueeText" class="marquee-text">សូមស្វាគមន៍មកកាន់ឆានែលរបស់យើង! កុំភ្លេចចុច Like និង Share ផងណា!</span>
+        </div>
+      </div>
+
+      <label>បំបែកសំឡេងវីដេអូដើម ទុកតែភ្លេង (Vocal Remover / BGM Only)</label>
+      <div class="row">
+        <button class="btn-vocal" id="vocalRemoveBtn">បំបែកសំឡេងដើម ទុកតែភ្លេង (បិទ)</button>
+        <button class="btn-sec" id="exportBgmBtn">ទាញយកភ្លេងសុទ្ធ (.WAV)</button>
+      </div>
+      <div id="vocalControls" style="display:none; margin-top:6px;">
+        <label>កម្រិតកាត់សំឡេងនិយាយដើម (Vocal Cut Strength): <span id="vocalCutVal">100%</span></label>
+        <input type="range" id="vocalCutRange" min="0" max="100" value="100" />
+        <div class="hint">កាត់សំឡេងតួអង្គដើមចេញភ្លាមៗ ដោយរក្សាភ្លេងផ្ទៃខាងក្រោយ (BGM) ដើម្បីឱ្យសំឡេងខ្មែរសម្រាយច្បាស់សុទ្ធ។</div>
+      </div>
+
+      <label>ទម្រង់វីដេអូសម្រាប់ Facebook / TikTok / YouTube</label>
+      <div class="row">
+        <button class="btn-sec btn-active" id="portraitBtn">រូបបញ្ឈរ 9:16 (TikTok/Reels)</button>
+        <button class="btn-sec" id="landscapeBtn">រូបផ្តេក 16:9 (YouTube/FB)</button>
+        <button class="btn-sec" id="fitModeBtn">ពេញស៊ុម (Fill / Fit)</button>
+      </div>
+
+      <label>បត់ឆ្វេង-ស្តាំ និងបង្វិលវីដេអូ</label>
+      <div class="row">
+        <button class="btn-sec" id="flipHBtn">បត់ឆ្វេង-ស្តាំ (Flip)</button>
+        <button class="btn-sec" id="rotateBtn">បង្វិល 90° (Rotate)</button>
+        <button class="btn-sec" id="resetViewBtn">ត្រឡប់ដើម (Reset)</button>
+      </div>
+
+      <label>កម្រិតសំឡេងភ្លេង/វីដេអូដើម: <span id="volVal">25%</span></label>
+      <input type="range" id="origVol" min="0" max="100" value="25" />
+
+      <div class="row">
+        <button class="btn-sec" id="muteOrigBtn">បិទសំឡេងដើម (Mute)</button>
+        <button class="btn-sec" id="resetVolBtn">កំណត់សំឡេងភ្លេង 25%</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>២. កំណត់ឡូហ្គោ (Logo) និងអក្សររត់លើវីដេអូ</label>
+      <div class="row">
+        <button class="btn-sec" id="toggleLogoBtn">បើក/បិទ ឡូហ្គោ (Logo)</button>
+        <button class="btn-sec" id="toggleMarqueeBtn">បើក/បិទ អក្សររត់</button>
+      </div>
+<div id="logoControls" style="display:none; margin-top:8px;">
+        <label>ជ្រើសរើសរូបភាពឡូហ្គោ (PNG / JPG)</label>
+        <input type="file" id="logoInput" accept="image/*" />
+        <div class="row">
+          <div style="flex:1; min-width:140px;">
+            <label>ទីតាំងឡូហ្គោ</label>
+            <select id="logoPos">
+              <option value="tr">លើខាងស្តាំ (Top-Right)</option>
+              <option value="tl">លើខាងឆ្វេង (Top-Left)</option>
+              <option value="br">ក្រោមខាងស្តាំ (Bottom-Right)</option>
+              <option value="bl">ក្រោមខាងឆ្វេង (Bottom-Left)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:140px;">
+            <label>ទំហំឡូហ្គោ: <span id="logoSizeVal">56px</span></label>
+            <input type="range" id="logoSize" min="30" max="140" value="56" />
+          </div>
+        </div>
+      </div>
+
+      <div id="marqueeControls" style="display:none; margin-top:8px;">
+        <label>បញ្ចូលឃ្លាអក្សររត់</label>
+        <input type="text" id="marqueeInput" value="សូមស្វាគមន៍មកកាន់ឆានែលរបស់យើង! កុំភ្លេចចុច Like និង Share ផងណា!" />
+        <div class="row">
+          <div style="flex:1; min-width:120px;">
+            <label>ពណ៌អក្សររត់</label>
+            <input type="color" id="marqueeColor" value="#fde047" />
+          </div>
+          <div style="flex:1; min-width:140px;">
+            <label>ល្បឿនអក្សររត់: <span id="marqueeSpeedVal">12s</span></label>
+            <input type="range" id="marqueeSpeed" min="5" max="25" value="12" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>៣. ជ្រើសរើសរបៀបប្រើសំឡេង AI សម្រាយ</label>
+      <div class="row">
+        <button class="btn-sec btn-active" id="modeAutoCharBtn">អូតូតាមតួអង្គ (៦ សំឡេង)</button>
+        <button class="btn-sec" id="modeSingleTeenMaleBtn">ប្រុសវ័យជំទង់តែមួយ (ពិសិដ្ឋ)</button>
+        <button class="btn-sec" id="modeSingleTeenFemaleBtn">ស្រីវ័យជំទង់តែមួយ (ស្រីមុំ)</button>
+      </div>
+
+      <label>URL សំឡេង AI (AI TTS Endpoint — ទុកទំនេរបាន បើប្រើសំឡេងម៉ាស៊ីន)</label>
+      <input type="text" id="aiVoiceEndpoint" placeholder="ឧទាហរណ៍៖ https://your-tts-endpoint.example/speak" />
+      <div class="hint">កំណត់ឈ្មោះសំឡេង AI (Voice ID) និងជ្រើសរើសសំឡេងម៉ាស៊ីន (System Voice) សម្រាប់តួអង្គនីមួយៗខាងក្រោម ហើយចុច <strong>តេស្តសំឡេង</strong> ដើម្បីស្តាប់សំឡេងពិរោះមុនសម្រាយ។</div>
+
+      <div class="grid-2">
+        <div class="voice-box">
+          <div class="voice-title">១. ប្រុសវ័យជំទង់ (ពិសិដ្ឋ)</div>
+          <input type="text" id="vid_teen_male" value="piseth_teen_male" />
+          <select id="sel_teen_male" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="teen_male">តេស្ត ពិសិដ្ឋ</button>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-title">២. ស្រីវ័យជំទង់ (ស្រីមុំ)</div>
+          <input type="text" id="vid_teen_female" value="sreymom_teen_female" />
+          <select id="sel_teen_female" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="teen_female">តេស្ត ស្រីមុំ</button>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-title">៣. ក្មេងប្រុស (Boy)</div>
+          <input type="text" id="vid_boy" value="khmer_boy_ai" />
+          <select id="sel_boy" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="boy">តេស្ត ក្មេងប្រុស</button>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-title">៤. ក្មេងស្រី (Girl)</div>
+          <input type="text" id="vid_girl" value="khmer_girl_ai" />
+          <select id="sel_girl" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="girl">តេស្ត ក្មេងស្រី</button>
+        </div>
+
+        <div class="voice-box">
+<div class="voice-title">៥. មនុស្សប្រុសចាស់ (Elderly Male)</div>
+          <input type="text" id="vid_old_male" value="khmer_elder_male_ai" />
+          <select id="sel_old_male" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="old_male">តេស្ត ប្រុសចាស់</button>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-title">៦. មនុស្សស្រីចាស់ (Elderly Female)</div>
+          <input type="text" id="vid_old_female" value="khmer_elder_female_ai" />
+          <select id="sel_old_female" style="margin-top:6px;"></select>
+          <button class="btn-sec btn-sm" data-test="old_female">តេស្ត ស្រីចាស់</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:1; min-width:140px;">
+          <label>ល្បឿននិយាយ (Rate): <span id="rateVal">1.0x</span></label>
+          <input type="range" id="rateInput" min="0.6" max="1.6" step="0.1" value="1.0" />
+        </div>
+        <div style="flex:1; min-width:140px;">
+          <label>កម្រិតសំឡេងមូលដ្ឋាន (Pitch): <span id="pitchVal">1.0</span></label>
+          <input type="range" id="pitchInput" min="0.5" max="1.5" step="0.1" value="1.0" />
+        </div>
+      </div>
+
+      <label>៤. បញ្ចូលអត្ថបទសម្រាយវីដេអូ (មួយជួរមួយឃ្លា)</label>
+      <input type="file" id="srtInput" accept=".srt,.txt" />
+      <textarea id="scriptBox" placeholder="ប្រុសវ័យជំទង់: ថ្ងៃនេះខ្ញុំត្រូវចេញទៅប្រកួតដើម្បីការពារកិត្តិយសក្រុម។&#10;ស្រីវ័យជំទង់: កុំភ្លេចប្រយ័ត្នខ្លួនណា ខ្ញុំនឹងរង់ចាំនៅទីនេះ។&#10;ក្មេងប្រុស: បងប្រុស! មើលនោះមានរថយន្តមកដល់ហើយ!&#10;ក្មេងស្រី: អូយ! ស្អាតណាស់ ខ្ញុំចង់បានមួយដែរ!&#10;ប្រុសចាស់: តាបានឃើញរឿងនេះតាំងពីក្មេងមកម្ល៉េះចៅ។&#10;ស្រីចាស់: យាយប្រាប់ចៅហើយថា ត្រូវចេះអត់ធ្មត់ណា។"></textarea>
+      <div class="hint">
+        ស្លាកតួអង្គដែលគាំទ្រ៖
+        <code>ប្រុសវ័យជំទង់:</code> / <code>ពិសិដ្ឋ:</code> / <code>ប្រុស:</code> •
+        <code>ស្រីវ័យជំទង់:</code> / <code>ស្រីមុំ:</code> / <code>ស្រី:</code> •
+        <code>ក្មេងប្រុស:</code> •
+        <code>ក្មេងស្រី:</code> •
+        <code>ប្រុសចាស់:</code> / <code>តាចាស់:</code> •
+        <code>ស្រីចាស់:</code> / <code>យាយចាស់:</code>
+      </div>
+
+      <div class="row">
+        <button class="btn-primary" id="playLinesBtn">ចាប់ផ្តើមសម្រាយអត្ថបទ</button>
+        <button class="btn-sec" id="stopBtn">ផ្អាក / បញ្ឈប់</button>
+        <button class="btn-sec" id="clearTextBtn">លុបអត្ថបទចោល</button>
+        <button class="btn-sec" id="exportSrtBtn">ទាញយក file SRT</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>ស្ថានភាព (Diagnostics)</label>
+      <div class="log" id="logBox">[READY] No API Key required. Single-file build ready for sharing.</div>
+      <div class="row">
+        <button class="btn-sec" id="clearLogBtn">សម្អាតកំណត់ហេតុ (Log)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "khmer_dub_studio_lite_v1";
+    const CHARACTER_META = {
+      teen_male: { label: "ប្រុសវ័យជំទង់ (ពិសិដ្ឋ)", pitchOffset: -0.10, rateOffset: 0.0, sample: "សួស្តី! ខ្ញុំជាសំឡេងពិសិដ្ឋ តួអង្គប្រុសវ័យជំទង់សម្រាប់សម្រាយរឿង។" },
+      teen_female: { label: "ស្រីវ័យជំទង់ (ស្រីមុំ)", pitchOffset: 0.16, rateOffset: 0.02, sample: "សួស្តី! ខ្ញុំជាសំឡេងស្រីមុំ តួអង្គស្រីវ័យជំទង់ច្បាស់ និងពិរោះ។" },
+      boy: { label: "ក្មេងប្រុស", pitchOffset: 0.34, rateOffset: 0.08, sample: "បាទ! ខ្ញុំជាតួអង្គក្មេងប្រុស រីករាយ និងរហ័សរហួន។" },
+      girl: { label: "ក្មេងស្រី", pitchOffset: 0.42, rateOffset: 0.08, sample: "ចាស! ខ្ញុំជាតួអង្គក្មេងស្រី គួរឱ្យស្រឡាញ់។" },
+      old_male: { label: "មនុស្សប្រុសចាស់", pitchOffset: -0.32, rateOffset: -0.12, sample: "តាបានឆ្លងកាត់រឿងរ៉ាវជាច្រើនមកហើយចៅអើយ។" },
+      old_female: { label: "មនុស្សស្រីចាស់", pitchOffset: -0.06, rateOffset: -0.10, sample: "យាយជូនពរចៅឱ្យជួបតែសេចក្តីសុខ និងជោគជ័យ។" }
+    };
+
+    const videoInput = document.getElementById("videoInput");
+const videoPlayer = document.getElementById("videoPlayer");
+    const videoStage = document.getElementById("videoStage");
+    const portraitBtn = document.getElementById("portraitBtn");
+    const landscapeBtn = document.getElementById("landscapeBtn");
+    const fitModeBtn = document.getElementById("fitModeBtn");
+    const flipHBtn = document.getElementById("flipHBtn");
+    const rotateBtn = document.getElementById("rotateBtn");
+    const resetViewBtn = document.getElementById("resetViewBtn");
+
+    const vocalRemoveBtn = document.getElementById("vocalRemoveBtn");
+    const exportBgmBtn = document.getElementById("exportBgmBtn");
+    const vocalControls = document.getElementById("vocalControls");
+    const vocalCutRange = document.getElementById("vocalCutRange");
+    const vocalCutVal = document.getElementById("vocalCutVal");
+
+    const origVol = document.getElementById("origVol");
+    const volVal = document.getElementById("volVal");
+    const modeAutoCharBtn = document.getElementById("modeAutoCharBtn");
+    const modeSingleTeenMaleBtn = document.getElementById("modeSingleTeenMaleBtn");
+    const modeSingleTeenFemaleBtn = document.getElementById("modeSingleTeenFemaleBtn");
+
+    const aiVoiceEndpoint = document.getElementById("aiVoiceEndpoint");
+    const rateInput = document.getElementById("rateInput");
+    const pitchInput = document.getElementById("pitchInput");
+    const rateVal = document.getElementById("rateVal");
+    const pitchVal = document.getElementById("pitchVal");
+    const srtInput = document.getElementById("srtInput");
+    const scriptBox = document.getElementById("scriptBox");
+    const logBox = document.getElementById("logBox");
+
+    const toggleLogoBtn = document.getElementById("toggleLogoBtn");
+    const logoControls = document.getElementById("logoControls");
+    const logoInput = document.getElementById("logoInput");
+    const logoOverlay = document.getElementById("logoOverlay");
+    const logoPos = document.getElementById("logoPos");
+    const logoSize = document.getElementById("logoSize");
+    const logoSizeVal = document.getElementById("logoSizeVal");
+
+    const toggleMarqueeBtn = document.getElementById("toggleMarqueeBtn");
+    const marqueeControls = document.getElementById("marqueeControls");
+    const marqueeBar = document.getElementById("marqueeBar");
+    const marqueeText = document.getElementById("marqueeText");
+    const marqueeInput = document.getElementById("marqueeInput");
+    const marqueeColor = document.getElementById("marqueeColor");
+    const marqueeSpeed = document.getElementById("marqueeSpeed");
+    const marqueeSpeedVal = document.getElementById("marqueeSpeedVal");
+
+    const oneClickInstallBtn = document.getElementById("oneClickInstallBtn");
+    const installStatus = document.getElementById("installStatus");
+
+    videoPlayer.loop = false;
+    let deferredInstallPrompt = null;
+    let installPromptUsed = false;
+    let manifestBlobUrl = null;
+    let activeRunId = 0;
+    let logoEnabled = false;
+    let marqueeEnabled = false;
+    let flipX = 1;
+    let rotateDeg = 0;
+    let isCover = false;
+    let narrationMode = "auto_char";
+    let currentAudio = null;
+    let currentVideoFile = null;
+    let currentVideoUrl = null;
+    let currentLogoUrl = null;
+
+    let vocalRemovalActive = false;
+    let audioCtx = null;
+    let mediaSource = null;
+    let masterGain = null;
+    let dryGain = null;
+    let wetGain = null;
+
+    function log(msg) {
+      logBox.textContent += \n${msg}; logBox.scrollTop = logBox.scrollHeight; }  function clampNum(val, min, max, fallback) { const n = Number(val); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback; }  function isStandaloneApp() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) \vert{}\vert{} Boolean(navigator.standalone); }  function generateIconDataUrl(size) { const canvas = document.createElement("canvas"); canvas.width = size; canvas.height = size; const ctx = canvas.getContext("2d"); const grad = ctx.createLinearGradient(0, 0, size, size); grad.addColorStop(0, "#7c3aed");
+grad.addColorStop(1, "#db2777"); ctx.fillStyle = grad; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#ffffff"; ctx.font = bold ${Math.round(size * 0.42)}px system-ui, sans-serif;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("KD", size / 2, size / 2);
+      return canvas.toDataURL("image/png");
+    }
+
+    (function setupManifestHead() {
+      try {
+        if (manifestBlobUrl) {
+          URL.revokeObjectURL(manifestBlobUrl);
+          manifestBlobUrl = null;
+        }
+        const icon192 = generateIconDataUrl(192);
+        const icon512 = generateIconDataUrl(512);
+
+        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleIcon) {
+          appleIcon = document.createElement("link");
+          appleIcon.rel = "apple-touch-icon";
+          document.head.appendChild(appleIcon);
+        }
+        appleIcon.href = icon192;
+
+        if (isStandaloneApp()) {
+          installStatus.textContent = "ស្ថានភាព៖ កម្មវិធីកំពុងដំណើរការជា Standalone / Shortcut រួចហើយ។";
+          return;
+        }
+
+        if (!window.isSecureContext) {
+          installStatus.textContent = "ស្ថានភាព៖ កំពុងបើកក្រៅ HTTPS (ឧ. file://)។ ដើម្បីដំឡើង shortcut លើអេក្រង់ សូមបើកលើ URL HTTPS (ដូចជា GitHub Pages)។";
+          return;
+        }
+
+        const manifest = {
+          name: "Khmer Dub Studio Lite",
+          short_name: "KhmerDub",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0d0b1a",
+          theme_color: "#7c3aed",
+          orientation: "portrait",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png" },
+            { src: icon512, sizes: "512x512", type: "image/png" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        manifestBlobUrl = URL.createObjectURL(manifestBlob);
+
+        let manifestLink = document.querySelector('link[rel="manifest"]');
+        if (!manifestLink) {
+          manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = manifestBlobUrl;
+
+        installStatus.textContent = "ស្ថានភាព៖ ស្ថិតលើ Secure Context (HTTPS/Localhost)។ ប្រើមុខងារ Add to Home Screen / Install របស់ Browser លើ Android, iOS ឬ Windows 11។";
+      } catch (_) {}
+    })();
+
+    function cleanupActiveSpeech() {
+      activeRunId++;
+      if ("speechSynthesis" in window) {
+        try { speechSynthesis.cancel(); } catch (_) {}
+      }
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.src = "";
+        } catch (_) {}
+        currentAudio = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cleanupActiveSpeech();
+    });
+
+    window.addEventListener("pagehide", () => {
+      cleanupActiveSpeech();
+      if (manifestBlobUrl) { URL.revokeObjectURL(manifestBlobUrl); manifestBlobUrl = null; }
+      if (currentVideoUrl) { URL.revokeObjectURL(currentVideoUrl); currentVideoUrl = null; }
+      if (currentLogoUrl) { URL.revokeObjectURL(currentLogoUrl); currentLogoUrl = null; }
+      try { videoPlayer.pause(); videoPlayer.removeAttribute("src"); videoPlayer.load(); } catch (_) {}
+      try { logoOverlay.removeAttribute("src"); } catch (_) {}
+      if (audioCtx && typeof audioCtx.close === "function") {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        mediaSource = null;
+        masterGain = null;
+        dryGain = null;
+        wetGain = null;
+      }
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installPromptUsed = false;
+      installStatus.textContent = "ស្ថានភាព៖ Browser គាំទ្រ Install prompt ផ្ទាល់! ចុច Install កម្មវិធីលើអេក្រង់ ដើម្បីដំឡើង។";
+      log("[INSTALL] Native install prompt ready.");
+    });
+oneClickInstallBtn.addEventListener("click", async () => {
+      if (isStandaloneApp()) {
+        installStatus.textContent = "ស្ថានភាព៖ កម្មវិធីកំពុងដំណើរការជា Standalone / Shortcut រួចហើយ។";
+        log("[INSTALL] Already running in standalone mode.");
+        return;
+      }
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          const outcome = choice && choice.outcome ? choice.outcome : "dismissed";
+          installStatus.textContent = ស្ថានភាព៖ លទ្ធផលដំឡើង៖ ${outcome}។;
+          log([INSTALL] Prompt outcome: ${outcome});
+        } finally {
+          deferredInstallPrompt = null;
+          installPromptUsed = true;
+        }
+      } else if (!window.isSecureContext) {
+        installStatus.textContent = "ស្ថានភាព៖ មិនទាន់អាចដំឡើងពី file:// បានទេ។ សូមបើកលើ HTTPS (ដូចជា GitHub Pages) ដើម្បីដំឡើងលើ Android / iOS / Windows 11។";
+        log("[INSTALL] Blocked on non-secure context (file://).");
+      } else if (installPromptUsed) {
+        installStatus.textContent = "ស្ថានភាព៖ Prompt ដំឡើងត្រូវបានប្រើរួចហើយ។ បើមិនទាន់ដំឡើង សូមប្រើមុខងារ Browser ផ្ទាល់៖ Android (⋮ > Add to Home screen) | iOS (Share > Add to Home Screen) | Windows 11 (Install / Create Shortcut)។";
+        log("[INSTALL] Install prompt already consumed in this session.");
+      } else {
+        installStatus.textContent = "ស្ថានភាព៖ ដោយសារជា Single-File HTML គ្មាន Service Worker ដាច់ដោយឡែក សូមប្រើមុខងារ Browser ផ្ទាល់៖ Android (⋮ > Add to Home screen) | iOS (Share > Add to Home Screen) | Windows 11 (Install / Create Shortcut)។";
+        log("[INSTALL] Browser shortcut instructions shown.");
+      }
+    });
+
+    function initAudioGraph() {
+      if (audioCtx) return true;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        audioCtx = new AudioContextClass();
+        mediaSource = audioCtx.createMediaElementSource(videoPlayer);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = clampNum(origVol.value, 0, 100, 25) / 100;
+        videoPlayer.volume = 1;
+
+        dryGain = audioCtx.createGain();
+        dryGain.gain.value = 1;
+
+        const splitter = audioCtx.createChannelSplitter(2);
+        const merger = audioCtx.createChannelMerger(2);
+        const invR = audioCtx.createGain(); invR.gain.value = -1;
+        const invL = audioCtx.createGain(); invL.gain.value = -1;
+        const lowPass = audioCtx.createBiquadFilter(); lowPass.type = "lowpass"; lowPass.frequency.value = 220;
+        const bassGain = audioCtx.createGain(); bassGain.gain.value = 0.65;
+
+        wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0;
+
+        mediaSource.connect(dryGain);
+        dryGain.connect(masterGain);
+
+        mediaSource.connect(splitter);
+        splitter.connect(merger, 0, 0); splitter.connect(invR, 1); invR.connect(merger, 0, 0);
+        splitter.connect(merger, 1, 1); splitter.connect(invL, 0); invL.connect(merger, 0, 1);
+        mediaSource.connect(lowPass); lowPass.connect(bassGain); bassGain.connect(merger, 0, 0); bassGain.connect(merger, 0, 1);
+        merger.connect(wetGain); wetGain.connect(masterGain);
+
+        masterGain.connect(audioCtx.destination);
+        updateVocalRemovalMix();
+        return true;
+      } catch (err) {
+        log([WARN] Audio graph fallback: ${err.message});
+        return false;
+      }
+    }
+
+    function updateVocalRemovalMix() {
+      if (!audioCtx  !dryGain  !wetGain) return;
+      if (!vocalRemovalActive) {
+        dryGain.gain.value = 1;
+        wetGain.gain.value = 0;
+        return;
+      }
+      const strength = clampNum(vocalCutRange.value, 0, 100, 100) / 100;
+      dryGain.gain.value = 1 - strength;
+      wetGain.gain.value = strength;
+    }
+function setVocalRemoval(enable) {
+      vocalRemovalActive = Boolean(enable);
+      vocalRemoveBtn.classList.toggle("btn-active", vocalRemovalActive);
+      vocalRemoveBtn.textContent = vocalRemovalActive
+        ? "បំបែកសំឡេងដើម ទុកតែភ្លេង (កំពុងបើក)"
+        : "បំបែកសំឡេងដើម ទុកតែភ្លេង (បិទ)";
+      vocalControls.style.display = vocalRemovalActive ? "block" : "none";
+
+      if (vocalRemovalActive) {
+        initAudioGraph();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      }
+      updateVocalRemovalMix();
+      setVolumePercent(origVol.value);
+      saveSettings();
+      log([AUDIO BGM] Vocal remover: ${vocalRemovalActive ? "ON (BGM Only)" : "OFF (Original Audio)"}.);
+    }
+
+    vocalRemoveBtn.addEventListener("click", () => setVocalRemoval(!vocalRemovalActive));
+
+    vocalCutRange.addEventListener("input", () => {
+      const val = clampNum(vocalCutRange.value, 0, 100, 100);
+      vocalCutRange.value = val;
+      vocalCutVal.textContent = ${val}\%; updateVocalRemovalMix(); saveSettings(); });  exportBgmBtn.addEventListener("click", async () => { if (!currentVideoFile) { return log("[WARN] សូមជ្រើសរើសវីដេអូជាមុនសិន មុននឹងទាញយកភ្លេងសុទ្ធ។"); } log("[BGM EXPORT] កំពុងបំបែកសំឡេងនិយាយចេញ ទុកតែភ្លេង (.WAV)..."); let decodeCtx = null; try { const arrayBuf = await currentVideoFile.arrayBuffer(); const TempCtx = window.AudioContext \vert{}\vert{} window.webkitAudioContext; const OfflineCtx = window.OfflineAudioContext \vert{}\vert{} window.webkitOfflineAudioContext; if (!TempCtx \vert{}\vert{} !OfflineCtx) { throw new Error("Browser មិនគាំទ្រ Web Audio API ពេញលេញ។"); } decodeCtx = new TempCtx(); const decoded = await new Promise((resolve, reject) => { const p = decodeCtx.decodeAudioData(arrayBuf, resolve, reject); if (p && typeof p.then === "function") p.then(resolve).catch(reject); }); if (!decoded \vert{}\vert{} decoded.length <= 0 \vert{}\vert{} decoded.sampleRate <= 0 \vert{}\vert{} decoded.numberOfChannels <= 0) { throw new Error("ទិន្នន័យសំឡេងក្នុងវីដេអូមិនត្រឹមត្រូវ។"); } const numCh = decoded.numberOfChannels; const offline = new OfflineCtx(2, decoded.length, decoded.sampleRate); const src = offline.createBufferSource(); src.buffer = decoded;  if (numCh >= 2) { const splitter = offline.createChannelSplitter(2); const merger = offline.createChannelMerger(2); const invR = offline.createGain(); invR.gain.value = -1; const invL = offline.createGain(); invL.gain.value = -1; const lowPass = offline.createBiquadFilter(); lowPass.type = "lowpass"; lowPass.frequency.value = 220; const bassGain = offline.createGain(); bassGain.gain.value = 0.65;  src.connect(splitter); splitter.connect(merger, 0, 0); splitter.connect(invR, 1); invR.connect(merger, 0, 0); splitter.connect(merger, 1, 1); splitter.connect(invL, 0); invL.connect(merger, 0, 1); src.connect(lowPass); lowPass.connect(bassGain); bassGain.connect(merger, 0, 0); bassGain.connect(merger, 0, 1); merger.connect(offline.destination); } else { const notch = offline.createBiquadFilter(); notch.type = "bandstop"; notch.frequency.value = 1400; notch.Q.value = 0.7; src.connect(notch); notch.connect(offline.destination); }  src.start(0); const rendered = await offline.startRendering(); const wavBlob = audioBufferToWav(rendered); const wavUrl = URL.createObjectURL(wavBlob); const a = document.createElement("a"); a.href = wavUrl; a.download = "bgm_instrumental_only.wav"; a.click(); setTimeout(() => URL.revokeObjectURL(wavUrl), 3000); log("[BGM EXPORT] រួចរាល់! បានទាញយក bgm_instrumental_only.wav។"); } catch (err) { log([ERR] មិនអាចបំបែក file នេះបាន៖ ${err.message});
+      } finally {
+        if (decodeCtx && typeof decodeCtx.close === "function") decodeCtx.close().catch(() => {});
+      }
+    });
+
+    function audioBufferToWav(buffer) {
+const numChannels = buffer.numberOfChannels, sampleRate = buffer.sampleRate, samples = buffer.length;
+      const dataSize = samples * numChannels * 2;
+      const ab = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(ab);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + dataSize, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, dataSize, true);
+      let offset = 44;
+      for (let i = 0; i < samples; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const s = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+
+    function applyVideoTransform() { videoPlayer.style.transform = scaleX(${flipX}) rotate(${rotateDeg}deg); }
+    function setFormatPortrait(isPortrait) {
+      videoStage.classList.toggle("portrait-9-16", isPortrait);
+      portraitBtn.classList.toggle("btn-active", isPortrait);
+      landscapeBtn.classList.toggle("btn-active", !isPortrait);
+    }
+    setFormatPortrait(true);
+
+    portraitBtn.addEventListener("click", () => { setFormatPortrait(true); saveSettings(); log("[FORMAT] Portrait 9:16."); });
+    landscapeBtn.addEventListener("click", () => { setFormatPortrait(false); saveSettings(); log("[FORMAT] Landscape 16:9."); });
+    fitModeBtn.addEventListener("click", () => {
+      isCover = !isCover;
+      videoPlayer.classList.toggle("fill-cover", isCover);
+      fitModeBtn.classList.toggle("btn-active", isCover);
+      saveSettings();
+      log([VIEW] Fit mode: ${isCover ? "Fill (Cover)" : "Fit (Contain)"}.);
+    });
+    flipHBtn.addEventListener("click", () => {
+      flipX = flipX === 1 ? -1 : 1;
+      flipHBtn.classList.toggle("btn-active", flipX === -1);
+      applyVideoTransform();
+      saveSettings();
+      log(`[VIEW] Flip horizontal: ${flipX === -1 ? "ON" : "
